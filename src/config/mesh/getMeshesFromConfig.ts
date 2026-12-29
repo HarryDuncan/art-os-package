@@ -15,12 +15,13 @@ export const getMeshesFromConfig = (
   config: SceneConfig
 ): Object3D[] | GLTF[] => {
   const { meshComponentConfigs, meshTransforms } = config; //advancedMeshConfigs,
-  const meshConfigs =
-    meshComponentConfigs?.filter(
-      (meshConfig) => !meshConfig.multipleInstanceConfig
-    ) ?? [];
+  const enabledMeshComponentConfigs =
+    meshComponentConfigs?.filter((meshConfig) => !meshConfig.disabled) ?? [];
+  const meshConfigs = enabledMeshComponentConfigs.filter(
+    (meshConfig) => !meshConfig.multipleInstanceConfig
+  );
   // const randomizedMeshes = setUpRandomizedMeshConfigs(meshComponentConfigs);
-  const multipleMeshConfigs = setUpInstancedMeshes(meshComponentConfigs);
+  const multipleMeshConfigs = setUpInstancedMeshes(enabledMeshComponentConfigs);
   const allMeshes = [
     ...meshConfigs,
     //   ...randomizedMeshes,
@@ -32,7 +33,7 @@ export const getMeshesFromConfig = (
     meshTransforms ?? [],
     formattedGeometry,
     assets,
-    meshComponentConfigs
+    enabledMeshComponentConfigs
   );
 
   const geometriesWithMaterials = addMaterials(

@@ -86,6 +86,7 @@ export interface MaterialConfig {
   schemas?: ExternalSchema;
 
   // ART-OS stuff
+  /** Draw mode this material is authored for: MESH or POINTS. */
   meshType?: string;
   description?: string;
   tags?: string[];

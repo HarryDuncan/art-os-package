@@ -149,6 +149,8 @@ export {
   SCENE_CONFIG_VERSIONS,
   CURRENT_SCENE_CONFIG_VERSION,
 } from "./config/scene-migrations";
+export { validateSceneConfig } from "./config/validateSceneConfig";
+export type { SceneConfigValidation } from "./config/validateSceneConfig";
 export type {
   SceneConfigMigration,
   SceneConfigVersion,

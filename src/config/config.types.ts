@@ -68,6 +68,8 @@ export type MeshConfig = {
   name?: string;
   meshType: string;
   materialId?: string;
+  /** When true, the mesh is kept in the scene config and skipped at render time. */
+  disabled?: boolean;
   rotation?: Partial<Position3d>;
   position?: Partial<Position3d>;
   multipleInstanceConfig?: MultipleInstanceConfig;
@@ -182,7 +184,14 @@ export type ScreenSizeAdjustmentConfig = {
  */
 export type RawWebglPlaneMeshConfig = Pick<
   MeshComponentConfig,
-  "guid" | "id" | "name" | "materialId" | "position" | "rotation" | "centerGeometryToOrigin"
+  | "guid"
+  | "id"
+  | "name"
+  | "materialId"
+  | "position"
+  | "rotation"
+  | "centerGeometryToOrigin"
+  | "disabled"
 > & {
   /** `MESH_TYPES.MESH` (solid, triangles) or `MESH_TYPES.POINTS`. */
   meshType: string;

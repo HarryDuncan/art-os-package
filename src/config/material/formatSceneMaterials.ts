@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 
-import { Asset } from "../../types";
+import { Asset } from "../../assets/types";
 import { SceneConfig } from "../config.types";
 import { getMaterialsFromConfig } from "./getMaterialsFromConfig";
 // import { getShaderMaterials } from "./shaders/getShaderMaterials";

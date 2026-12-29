@@ -182,11 +182,18 @@ const getMeshSources = (
   shaderMaterials: RawWebglShaderMaterial[],
   legacyConfig?: Partial<RawWebglConfig>,
 ): MeshSource[] => {
-  const planeConfigs = (meshComponentConfigs ?? []).filter(isRawWebglPlaneMesh);
+  const authoredPlaneConfigs = (meshComponentConfigs ?? []).filter(
+    isRawWebglPlaneMesh,
+  );
+  const planeConfigs = authoredPlaneConfigs.filter((config) => !config.disabled);
 
-  if (!planeConfigs.length) {
+  if (!authoredPlaneConfigs.length) {
     const material = shaderMaterials[0];
     return material ? [getLegacySource(material, legacyConfig)] : [];
+  }
+
+  if (!planeConfigs.length) {
+    return [];
   }
 
   return planeConfigs.flatMap((config) => {
