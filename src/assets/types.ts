@@ -2,6 +2,7 @@ import { MATERIAL_TYPES } from "../config/material/schema/consts";
 import { AnimationClip, BufferGeometry, Group, Object3D, Texture } from "three";
 import { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { BoundingBox } from "../types/position.types";
+import { OverlayPlayback } from "../components/overlays/types";
 import { ASSET_TYPES } from "./consts";
 
 export const ASSET_TAG = {
@@ -44,4 +45,6 @@ export type Asset = {
   metaData?: AssetMetaData;
   fileName?: string;
   fallbacks?: FallbackData[];
+  /** Present on exported overlay assets. The runner plays this instead of a PNG. */
+  overlayPlayback?: OverlayPlayback;
 };

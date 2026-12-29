@@ -63,10 +63,22 @@ export const formatUniformValue = (
 ): RawWebglUniformValue => {
   if (isArray) {
     const componentCount = getComponentCount(valueType);
-    const buffer = new Float32Array(arrayLength * componentCount);
+    const length = arrayLength * componentCount;
+    // `uniform*iv` rejects a Float32Array. Int and bool arrays have to be
+    // integer data or the upload is forced to copy on every frame.
+    const integer =
+      valueType === SHADER_PROPERTY_VALUE_TYPES.INT ||
+      valueType === SHADER_PROPERTY_VALUE_TYPES.BOOL;
+    if (integer) {
+      const buffer = new Int32Array(length);
+      for (let i = 0; i < arrayLength; i += 1) {
+        buffer.set(toComponents(value, valueType), i * componentCount);
+      }
+      return buffer;
+    }
+    const buffer = new Float32Array(length);
     for (let i = 0; i < arrayLength; i += 1) {
-      const componentValues = toComponents(value, valueType);
-      buffer.set(componentValues, i * componentCount);
+      buffer.set(toComponents(value, valueType), i * componentCount);
     }
     return buffer;
   }

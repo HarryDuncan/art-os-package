@@ -62,11 +62,11 @@ export const SceneDisplay = ({
 
   return (
     <>
-      <OverlayDisplay overlays={overlays} />
       <RootContainer
         containerRef={container}
         sceneProperties={sceneProperties}
       />
+      <OverlayDisplay overlays={overlays} />
       <StatusToolbar isVisible={isVisible} />
     </>
   );

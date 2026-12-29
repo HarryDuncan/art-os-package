@@ -1,3 +1,10 @@
+export type RawWebglActiveUniform = {
+  /** `gl.getActiveUniform` type: `FLOAT`, `FLOAT_VEC3`, `INT`, `SAMPLER_2D`, ... */
+  type: number;
+  /** Array length. `1` for a uniform that is not an array. */
+  size: number;
+};
+
 export type RawWebglProgramHandles = {
   program: WebGLProgram;
   vertexShader: WebGLShader;
@@ -7,7 +14,33 @@ export type RawWebglProgramHandles = {
     normal: number;
     uv: number;
   };
+  /**
+   * Linked uniform type and array size, keyed by the GLSL name. Array
+   * uniforms are also indexed without the `[0]` suffix `getActiveUniform`
+   * appends, which is the name the rest of the renderer looks up.
+   */
+  activeUniforms: Map<string, RawWebglActiveUniform>;
   getUniformLocation: (name: string) => WebGLUniformLocation | null;
+};
+
+// `getActiveUniform` reports `uniform float weights[4]` as `"weights[0]"`.
+const uniformLookupName = (name: string) => name.replace(/\[0\]$/, "");
+
+export const collectActiveUniforms = (
+  gl: WebGL2RenderingContext,
+  program: WebGLProgram,
+): Map<string, RawWebglActiveUniform> => {
+  const uniforms = new Map<string, RawWebglActiveUniform>();
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number;
+  for (let i = 0; i < count; i += 1) {
+    const info = gl.getActiveUniform(program, i);
+    if (!info) continue;
+    const record = { type: info.type, size: info.size };
+    uniforms.set(info.name, record);
+    const lookupName = uniformLookupName(info.name);
+    if (lookupName !== info.name) uniforms.set(lookupName, record);
+  }
+  return uniforms;
 };
 
 export const compileShader = (
@@ -62,6 +95,7 @@ export const buildRawWebglProgram = (
     fragmentShaderSource,
   );
   const program = linkProgram(gl, vertexShader, fragmentShader);
+  const activeUniforms = collectActiveUniforms(gl, program);
 
   // Misses are cached too: registry-driven uniforms are looked up every frame
   // against every program, and most programs don't declare most of them.
@@ -84,6 +118,7 @@ export const buildRawWebglProgram = (
       normal: gl.getAttribLocation(program, "normal"),
       uv: gl.getAttribLocation(program, "uv"),
     },
+    activeUniforms,
     getUniformLocation,
   };
 };

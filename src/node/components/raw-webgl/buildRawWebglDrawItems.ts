@@ -17,7 +17,12 @@ import { MESH_TYPES } from "../../../config/mesh/consts";
 import { DetailedPlaneConfig } from "../../../config/mesh/types";
 import { degreesToEuler } from "../../../utils/three-dimension-space/degreesToEuler";
 import { packageConsole } from "../../../utils/packageConsole";
-import { buildRawWebglProgram, RawWebglProgramHandles } from "./compileRawWebglProgram";
+import {
+  buildRawWebglProgram,
+  RawWebglActiveUniform,
+  RawWebglProgramHandles,
+} from "./compileRawWebglProgram";
+import { canSetRawWebglUniform } from "./setRawWebglUniforms";
 import { createPlaneGeometry } from "./createPlaneGeometry";
 import { createRawPlane, RawPlaneGeometry } from "./geometry/createRawPlane";
 import {
@@ -50,6 +55,8 @@ const RENDERER_OWNED_UNIFORMS = new Set([
 
 export type RawWebglMaterialUniform = {
   location: WebGLUniformLocation;
+  // Linked type and array size. The upload uses this, not the JS value's shape.
+  active: RawWebglActiveUniform;
   // The material's uniform object (not a snapshot) so external mutation of
   // `.value` is picked up on the next frame.
   uniform: RawWebglUniform;
@@ -287,8 +294,14 @@ const buildProgramEntry = (
     if (RENDERER_OWNED_UNIFORMS.has(name)) return;
     const location = getUniformLocation(name);
     if (location === null) return;
+    const active = handles.activeUniforms.get(name);
+    // Samplers are set once above from the texture unit. Uploading the
+    // material's numeric placeholder (`0`) would either call `uniform1f`
+    // on a sampler or reset the unit every frame.
+    if (!active || !canSetRawWebglUniform(gl, active.type)) return;
     materialUniformsByName.set(name, {
       location,
+      active,
       uniform: material.uniforms[name],
       last: undefined,
     });

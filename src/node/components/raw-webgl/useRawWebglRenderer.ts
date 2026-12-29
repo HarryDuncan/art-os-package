@@ -163,7 +163,12 @@ export const useRawWebglRenderer = (
       if (!activeProgram) return;
       const location = activeProgram.handles.getUniformLocation(uniformId);
       if (location === null) return;
-      setRawWebglUniform(gl, location, value as never);
+      setRawWebglUniform(
+        gl,
+        location,
+        value,
+        activeProgram.handles.activeUniforms.get(uniformId),
+      );
       // The material's cached value no longer matches what's on the GPU.
       const overwritten = activeProgram.materialUniformsByName.get(uniformId);
       if (overwritten) overwritten.last = undefined;
@@ -237,14 +242,14 @@ export const useRawWebglRenderer = (
         const value = entry.uniform.value;
         if (typeof value === "number") {
           if (value === entry.last) continue;
-          gl.uniform1f(entry.location, value);
+          setRawWebglUniform(gl, entry.location, value, entry.active);
           entry.last = value;
         } else if (Array.isArray(value)) {
           if (sameNumbers(entry.last, value)) continue;
-          setRawWebglUniform(gl, entry.location, value);
+          setRawWebglUniform(gl, entry.location, value, entry.active);
           entry.last = value.slice();
         } else {
-          setRawWebglUniform(gl, entry.location, value);
+          setRawWebglUniform(gl, entry.location, value, entry.active);
         }
       }
       // Streamed values win over the scene's static uniforms.

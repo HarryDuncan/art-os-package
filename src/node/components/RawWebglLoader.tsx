@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { ASSET_TYPES } from "../../assets/consts";
 import { SceneConfig } from "../../config/config.types";
 import { RawWebglSceneNode } from "./RawWebglSceneNode";
 import { useRawWebglAssets } from "../../assets/raw-webgl/useRawWebglAssets";
@@ -54,6 +55,14 @@ export const RawWebglLoader = ({
     return formatSceneProperties(sceneConfig.sceneProperties, assets);
   }, [sceneConfig.sceneProperties, assets]);
 
+  const overlays = useMemo(
+    () =>
+      (sceneConfig.assets ?? []).filter(
+        (asset) => asset.assetType === ASSET_TYPES.OVERLAY,
+      ),
+    [sceneConfig.assets],
+  );
+
   if (!assets) return null;
 
   // A scene with no shader is valid as long as it has a background to show, so
@@ -70,6 +79,7 @@ export const RawWebglLoader = ({
       scene={scene}
       sceneProperties={sceneProperties}
       clearColor={sceneConfig.rawWebglConfig?.clearColor}
+      overlays={overlays}
     />
   );
 };

@@ -1,9 +1,11 @@
 import { memo, useRef } from "react";
 
+import { Asset } from "../../assets/types";
 import { FormattedSceneProperties } from "../../config/config.types";
 
 import { RawWebglClearColor } from "../../config/material/shaders/raw-webgl/types";
 
+import { OverlayDisplay } from "../../components/overlays/OverlayDisplay";
 import {
   RawWebglRendererScene,
   useRawWebglRenderer,
@@ -23,10 +25,12 @@ export const RawWebglSceneNode = memo(function RawWebglSceneNode({
   scene,
   sceneProperties,
   clearColor,
+  overlays = [],
 }: {
   scene: RawWebglRendererScene | null;
   sceneProperties?: FormattedSceneProperties | null;
   clearColor?: RawWebglClearColor;
+  overlays?: Asset[];
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -54,6 +58,19 @@ export const RawWebglSceneNode = memo(function RawWebglSceneNode({
           }}
         />
       )}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100vw",
+          height: "100vh",
+          zIndex: 2,
+          pointerEvents: "none",
+        }}
+      >
+        <OverlayDisplay overlays={overlays} />
+      </div>
     </>
   );
 });

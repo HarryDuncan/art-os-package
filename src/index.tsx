@@ -40,6 +40,12 @@ export * from "./thread";
 export * from "./exports/schema";
 export * from "./exports/consts";
 export * from "./exports/types";
+export { sampleOverlayShapes } from "./components/overlays/sampleOverlayPlayback";
+export {
+  typewriterVisibleText,
+  blinkOpacity,
+  fontFamilyForAsset,
+} from "./components/overlays/typewriterText";
 export * from "./exports/functions";
 
 export * from "./types";
