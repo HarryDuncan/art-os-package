@@ -1,6 +1,6 @@
 {
   "name": "art-os-package",
-  "version": "2.2.6",
+  "version": "2.3.0",
   "description": "Reusable visual effects made with Three.js and raw webgl ",
   "repository": {
     "type": "git",
@@ -35,7 +35,7 @@
   "author": "Harry Duncan",
   "license": "MIT",
   "dependencies": {
-    "three": "^0.174.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.24.0",
