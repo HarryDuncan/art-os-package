@@ -10,7 +10,7 @@ import { ExternalSchema, MaterialConfig } from "../types";
 import { buildUniformControlsMap } from "./schema/controls/buildUniformControlsMap";
 
 import { packageConsole } from "../../../utils/packageConsole";
-const DEBUG = false;
+const DEBUG = true;
 
 export const generateShader = (
   materialConfig: MaterialConfig,

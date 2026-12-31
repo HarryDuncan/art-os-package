@@ -1,5 +1,6 @@
 import { CUSTOM_BUFFER_GEOMETRY_TYPES } from "./mesh/consts";
 import { MeshComponentConfig, SceneConfig } from "./config.types";
+import { isMeshGroup } from "./mesh/advanced-mesh/collectGltfMeshes";
 
 export type SceneConfigValidation = {
   isValid: boolean;
@@ -18,8 +19,20 @@ const hasSelectedGeometry = (mesh: MeshComponentConfig): boolean => {
   return Boolean(assetId && assetId !== EMPTY_GEOMETRY);
 };
 
-const hasAssignedMaterial = (mesh: MeshComponentConfig): boolean =>
-  Boolean(mesh.materialId?.trim());
+const hasAssignedMaterial = (mesh: MeshComponentConfig): boolean => {
+  if (isMeshGroup(mesh)) {
+    if (!mesh.subMeshes.length) {
+      return false;
+    }
+
+    const groupMaterialId = mesh.materialId?.trim();
+    return mesh.subMeshes.every(
+      (subMesh) => Boolean(subMesh.materialId?.trim() || groupMaterialId),
+    );
+  }
+
+  return Boolean(mesh.materialId?.trim());
+};
 
 /**
  * Checks that every enabled mesh has a geometry selected and a material assigned.

@@ -6,7 +6,8 @@ import { Asset } from "../../assets/types";
 import { SceneConfig } from "../config.types";
 import { applyMeshTransforms } from "./mesh-transforms/applyMeshTransforms";
 import { setUpInstancedMeshes } from "./mesh-intancing/setUpInstancedMeshes";
-// import { setUpAdvancedMeshes } from "./advanced-mesh/setUpAdvancedMeshes";
+import { isMeshGroup } from "./advanced-mesh/collectGltfMeshes";
+import { setUpMeshGroups } from "./advanced-mesh/setUpMeshGroups";
 import { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export const getMeshesFromConfig = (
@@ -14,19 +15,20 @@ export const getMeshesFromConfig = (
   materials: Material[],
   config: SceneConfig
 ): Object3D[] | GLTF[] => {
-  const { meshComponentConfigs, meshTransforms } = config; //advancedMeshConfigs,
+  const { meshComponentConfigs, meshTransforms } = config;
   const enabledMeshComponentConfigs =
     meshComponentConfigs?.filter((meshConfig) => !meshConfig.disabled) ?? [];
-  const meshConfigs = enabledMeshComponentConfigs.filter(
-    (meshConfig) => !meshConfig.multipleInstanceConfig
+  const groupConfigs = enabledMeshComponentConfigs.filter((meshConfig) =>
+    isMeshGroup(meshConfig),
   );
-  // const randomizedMeshes = setUpRandomizedMeshConfigs(meshComponentConfigs);
-  const multipleMeshConfigs = setUpInstancedMeshes(enabledMeshComponentConfigs);
-  const allMeshes = [
-    ...meshConfigs,
-    //   ...randomizedMeshes,
-    ...multipleMeshConfigs,
-  ];
+  const meshConfigs = enabledMeshComponentConfigs.filter(
+    (meshConfig) =>
+      !meshConfig.multipleInstanceConfig && !isMeshGroup(meshConfig),
+  );
+  const multipleMeshConfigs = setUpInstancedMeshes(
+    enabledMeshComponentConfigs.filter((meshConfig) => !isMeshGroup(meshConfig)),
+  );
+  const allMeshes = [...meshConfigs, ...multipleMeshConfigs];
   const formattedGeometry = formatGeometry(assets, allMeshes);
 
   const transformedGeometry = applyMeshTransforms(
@@ -43,14 +45,7 @@ export const getMeshesFromConfig = (
   );
 
   const meshes = setUpMeshes(geometriesWithMaterials);
+  const groups = setUpMeshGroups(assets, groupConfigs, materials);
 
-  // const advancedMeshes = setUpAdvancedMeshes(
-  //   assets,
-  //   advancedMeshConfigs,
-  //   materials,
-  //   meshTransforms,
-  //   attributeConfigs
-  // ) as unknown as GLTF[];
-
-  return [...meshes] as Object3D[];
+  return [...meshes, ...groups] as Object3D[];
 };

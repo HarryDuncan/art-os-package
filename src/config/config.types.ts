@@ -88,11 +88,19 @@ export interface MeshGeometryConfig {
 export type MeshScreenAdjustmentConfig = Partial<
   Record<ScreenType, MeshGeometryConfig>
 >;
+export type MeshSubMeshConfig = {
+  id: string;
+  name: string;
+  materialId?: string;
+};
+
 export type MeshComponentConfig = MeshConfig & {
   geometryType?: string;
   assetId?: string;
   screenSizeAdjustment?: MeshScreenAdjustmentConfig;
   centerGeometryToOrigin?: boolean;
+  /** Present when this mesh config is a GLTF/GLB group. */
+  subMeshes?: MeshSubMeshConfig[];
 };
 
 export type ControlConfig = {
