@@ -8,12 +8,16 @@ import { TransformValueConfig } from "../../config.types";
 
 export const setAttributes = (
   bufferGeometry: BufferGeometry,
-  transformValues: Record<string, TransformValueConfig>
+  transformValues: Record<string, TransformValueConfig>,
 ) => {
   const vertexCount = getVerticesCount(bufferGeometry);
   Object.entries(transformValues).forEach(
     ([key, { type, value, relationship }]) => {
       const attributeKey = `a_${key}`;
+      console.error(type);
+      console.error(value);
+      console.error(relationship);
+      alert(relationship);
       if (type) {
         switch (type) {
           case ATTRIBUTE_VALUE_TYPES.INDEXED:
@@ -23,6 +27,8 @@ export const setAttributes = (
             setRandomValues(attributeKey, vertexCount, bufferGeometry);
             break;
           case ATTRIBUTE_VALUE_TYPES.SINGLE_RANDOM_VALUE:
+            alert(value);
+            alert(relationship);
             setSingleRandomValue(attributeKey, vertexCount, bufferGeometry);
             break;
           case ATTRIBUTE_VALUE_TYPES.SINGLE_VALUE:
@@ -31,7 +37,7 @@ export const setAttributes = (
               vertexCount,
               bufferGeometry,
               value as string,
-              relationship
+              relationship,
             );
             break;
           case ATTRIBUTE_VALUE_TYPES.RANDOMIZED_BINARY:
@@ -39,12 +45,12 @@ export const setAttributes = (
               attributeKey,
               vertexCount,
               bufferGeometry,
-              value as number
+              value as number,
             );
             break;
         }
       }
-    }
+    },
   );
 
   return bufferGeometry;
@@ -53,7 +59,7 @@ export const setAttributes = (
 const setIndexValues = (
   attributeId: string,
   vertexCount: number,
-  bufferGeometry: BufferGeometry
+  bufferGeometry: BufferGeometry,
 ) => {
   const pointIds = new Float32Array(vertexCount);
   pointIds.forEach((_value, index) => {
@@ -65,21 +71,22 @@ const setIndexValues = (
 const setSingleRandomValue = (
   attributeId: string,
   vertexCount: number,
-  bufferGeometry: BufferGeometry
+  bufferGeometry: BufferGeometry,
 ) => {
   const randomValueArray = new Float32Array(vertexCount);
   const randomValue = Math.random();
+  alert(randomValue);
   randomValueArray.fill(randomValue);
   bufferGeometry.setAttribute(
     attributeId,
-    new BufferAttribute(randomValueArray, 1)
+    new BufferAttribute(randomValueArray, 1),
   );
 };
 
 const setRandomValues = (
   attributeId: string,
   vertexCount: number,
-  bufferGeometry: BufferGeometry
+  bufferGeometry: BufferGeometry,
 ) => {
   const values = new Float32Array(vertexCount);
   values.forEach((_value, index) => {
@@ -92,7 +99,7 @@ const setRandomizedPercentage = (
   attributeId: string,
   vertexCount: number,
   bufferGeometry: BufferGeometry,
-  value: number = 0.5
+  value: number = 0.5,
 ) => {
   const randomBool = new Float32Array(vertexCount);
   randomBool.forEach((_, index) => {
@@ -107,7 +114,7 @@ const setSingleValue = (
   vertexCount: number,
   bufferGeometry: BufferGeometry,
   value: any,
-  relationship?: string
+  relationship?: string,
 ) => {
   if (relationship === ASSET_MAPPING_RELATIONSHIPS.VERTEX_POINT) {
     bufferGeometry.setAttribute(attributeId, new BufferAttribute(value, 3));

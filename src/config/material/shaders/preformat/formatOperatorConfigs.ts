@@ -1,5 +1,15 @@
 import { EffectConfig, OPERATOR_TYPES, OperatorConfig } from "../schema";
 
+const createDefaultOperator = (effect: EffectConfig): OperatorConfig =>
+  ({
+    guid: effect.guid,
+    schemaId: OPERATOR_TYPES.DEFAULT,
+    effects: [effect],
+    outputMapping: {},
+    inputMapping: {},
+    type: effect.type,
+  }) as OperatorConfig;
+
 export const formatOperatorConfigs = (
   shaderEffectsConfigs: EffectConfig[],
   functionConfigs: EffectConfig[],
@@ -8,7 +18,7 @@ export const formatOperatorConfigs = (
   const includedShaderEffects = new Set<string>();
   const includedFunctionConfigs = new Set<string>();
   const v2OperatorConfigs = operatorConfigs.map((config) => {
-    const outputIds = Object.values(config.outputMapping).map(
+    const outputIds = Object.values(config.outputMapping ?? {}).map(
       (mapping) => mapping.itemId,
     );
     const shaderEffects = shaderEffectsConfigs.filter((effect) => {
@@ -27,21 +37,41 @@ export const formatOperatorConfigs = (
     return { ...config, effects: [...shaderEffects, ...shaderFunctions], type };
   });
 
-  const excludedShaderEffects = shaderEffectsConfigs.filter((effect) => {
-    return !includedShaderEffects.has(effect.guid);
+  const operatorByEffectId = new Map<string, OperatorConfig>();
+  v2OperatorConfigs.forEach((operator) => {
+    operator.effects?.forEach((effect) => {
+      const isShaderEffect = shaderEffectsConfigs.some(
+        (shaderEffect) => shaderEffect.guid === effect.guid,
+      );
+      if (isShaderEffect) {
+        operatorByEffectId.set(effect.guid, operator);
+      }
+    });
   });
-  const defaultOperatorConfigs = excludedShaderEffects.map((effect) => {
-    return {
-      guid: effect.guid,
-      schemaId: OPERATOR_TYPES.DEFAULT,
-      effects: [effect],
-      outputMapping: {},
-      inputMapping: {},
-      type: effect.type,
-    };
+
+  const orderedOperatorConfigs: OperatorConfig[] = [];
+  const emittedOperatorIds = new Set<string>();
+
+  shaderEffectsConfigs.forEach((effect) => {
+    const owningOperator = operatorByEffectId.get(effect.guid);
+    if (owningOperator) {
+      if (!emittedOperatorIds.has(owningOperator.guid)) {
+        orderedOperatorConfigs.push(owningOperator);
+        emittedOperatorIds.add(owningOperator.guid);
+      }
+      return;
+    }
+    orderedOperatorConfigs.push(createDefaultOperator(effect));
   });
+
+  v2OperatorConfigs.forEach((operator) => {
+    if (!emittedOperatorIds.has(operator.guid)) {
+      orderedOperatorConfigs.push(operator);
+    }
+  });
+
   return {
-    operatorConfigs: [...v2OperatorConfigs, ...defaultOperatorConfigs],
+    operatorConfigs: orderedOperatorConfigs,
     includedFunctionConfigs,
     includedShaderEffects,
   };
