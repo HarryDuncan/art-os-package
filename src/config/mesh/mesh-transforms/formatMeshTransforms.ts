@@ -9,6 +9,7 @@ import { ASSET_MAPPING_RELATIONSHIPS } from "../../material/shaders/schema";
 import { ASSET_TYPES } from "../../../assets/consts";
 import { getAssetGeometry } from "../geometry/getAssetGeometries";
 import { getNormals, getVertices } from "./attribute.functions";
+import { parseMeshTransformTargetId } from "./meshTransformIds";
 
 import { packageConsole } from "../../../utils/packageConsole";
 export const formatMeshTransforms = (
@@ -18,8 +19,11 @@ export const formatMeshTransforms = (
 ) => {
   return meshTransforms.flatMap((transform) => {
     const { values } = transform;
+    const targetMeshIds = (transform.transformedMeshIds ?? []).map(
+      (id) => parseMeshTransformTargetId(id).meshId,
+    );
     const meshComponentConfig = meshComponentConfigs.find((meshConfig) =>
-      transform.transformedMeshIds.includes(meshConfig.guid)
+      targetMeshIds.includes(meshConfig.guid)
     );
     if (!meshComponentConfig) {
       packageConsole.warn(

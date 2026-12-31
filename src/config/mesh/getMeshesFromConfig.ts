@@ -7,13 +7,14 @@ import { SceneConfig } from "../config.types";
 import { applyMeshTransforms } from "./mesh-transforms/applyMeshTransforms";
 import { setUpInstancedMeshes } from "./mesh-intancing/setUpInstancedMeshes";
 import { isMeshGroup } from "./advanced-mesh/collectGltfMeshes";
+import { formatGltfGeometry } from "./advanced-mesh/formatGltfGeometry";
 import { setUpMeshGroups } from "./advanced-mesh/setUpMeshGroups";
 import { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export const getMeshesFromConfig = (
   assets: Asset[],
   materials: Material[],
-  config: SceneConfig
+  config: SceneConfig,
 ): Object3D[] | GLTF[] => {
   const { meshComponentConfigs, meshTransforms } = config;
   const enabledMeshComponentConfigs =
@@ -26,26 +27,37 @@ export const getMeshesFromConfig = (
       !meshConfig.multipleInstanceConfig && !isMeshGroup(meshConfig),
   );
   const multipleMeshConfigs = setUpInstancedMeshes(
-    enabledMeshComponentConfigs.filter((meshConfig) => !isMeshGroup(meshConfig)),
+    enabledMeshComponentConfigs.filter(
+      (meshConfig) => !isMeshGroup(meshConfig),
+    ),
   );
   const allMeshes = [...meshConfigs, ...multipleMeshConfigs];
-  const formattedGeometry = formatGeometry(assets, allMeshes);
-
+  const formattedGeometry = [
+    ...formatGeometry(assets, allMeshes),
+    ...formatGltfGeometry(assets, groupConfigs),
+  ];
+  console.error(formattedGeometry);
   const transformedGeometry = applyMeshTransforms(
     meshTransforms ?? [],
     formattedGeometry,
     assets,
-    enabledMeshComponentConfigs
+    enabledMeshComponentConfigs,
+  );
+  const regularGeometry = transformedGeometry.filter(
+    (geometry) => !geometry.geometryId,
+  );
+  const gltfGeometry = transformedGeometry.filter(
+    (geometry) => !!geometry.geometryId,
   );
 
   const geometriesWithMaterials = addMaterials(
-    transformedGeometry,
+    regularGeometry,
     materials,
-    allMeshes
+    allMeshes,
   );
 
   const meshes = setUpMeshes(geometriesWithMaterials);
-  const groups = setUpMeshGroups(assets, groupConfigs, materials);
+  const groups = setUpMeshGroups(assets, groupConfigs, materials, gltfGeometry);
 
   return [...meshes, ...groups] as Object3D[];
 };

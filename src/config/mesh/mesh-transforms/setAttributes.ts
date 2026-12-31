@@ -14,10 +14,6 @@ export const setAttributes = (
   Object.entries(transformValues).forEach(
     ([key, { type, value, relationship }]) => {
       const attributeKey = `a_${key}`;
-      console.error(type);
-      console.error(value);
-      console.error(relationship);
-      alert(relationship);
       if (type) {
         switch (type) {
           case ATTRIBUTE_VALUE_TYPES.INDEXED:
@@ -27,8 +23,6 @@ export const setAttributes = (
             setRandomValues(attributeKey, vertexCount, bufferGeometry);
             break;
           case ATTRIBUTE_VALUE_TYPES.SINGLE_RANDOM_VALUE:
-            alert(value);
-            alert(relationship);
             setSingleRandomValue(attributeKey, vertexCount, bufferGeometry);
             break;
           case ATTRIBUTE_VALUE_TYPES.SINGLE_VALUE:
@@ -36,7 +30,7 @@ export const setAttributes = (
               attributeKey,
               vertexCount,
               bufferGeometry,
-              value as string,
+              value as string | number | ArrayLike<number>,
               relationship,
             );
             break;
@@ -75,7 +69,6 @@ const setSingleRandomValue = (
 ) => {
   const randomValueArray = new Float32Array(vertexCount);
   const randomValue = Math.random();
-  alert(randomValue);
   randomValueArray.fill(randomValue);
   bufferGeometry.setAttribute(
     attributeId,
@@ -113,17 +106,22 @@ const setSingleValue = (
   attributeId: string,
   vertexCount: number,
   bufferGeometry: BufferGeometry,
-  value: any,
+  value: string | number | ArrayLike<number>,
   relationship?: string,
 ) => {
   if (relationship === ASSET_MAPPING_RELATIONSHIPS.VERTEX_POINT) {
-    bufferGeometry.setAttribute(attributeId, new BufferAttribute(value, 3));
+    bufferGeometry.setAttribute(
+      attributeId,
+      new BufferAttribute(value as ArrayLike<number>, 3),
+    );
   } else if (relationship === ASSET_MAPPING_RELATIONSHIPS.NORMAL) {
-    bufferGeometry.setAttribute(attributeId, new BufferAttribute(value, 3));
+    bufferGeometry.setAttribute(
+      attributeId,
+      new BufferAttribute(value as ArrayLike<number>, 3),
+    );
   } else {
     const array = new Float32Array(vertexCount);
-    array.fill(value);
+    array.fill(Number(value));
     bufferGeometry.setAttribute(attributeId, new BufferAttribute(array, 1));
   }
-  // bufferGeometry.setAttribute(attributeId, value);
 };

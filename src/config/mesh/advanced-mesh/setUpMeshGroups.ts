@@ -1,6 +1,7 @@
-import { Group, Material, MeshPhongMaterial, Object3D } from "three";
+import { Group, Material, MeshPhongMaterial } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { Asset } from "../../../assets/types";
+import { FormattedGeometry } from "../../../assets/geometry/geometry.types";
 import { MeshComponentConfig } from "../../config.types";
 import {
   formatPositionFromConfig,
@@ -8,6 +9,7 @@ import {
 } from "../../../utils/three-dimension-space/formatFromConfig";
 import { packageConsole } from "../../../utils/packageConsole";
 import { collectGltfMeshNodes, isMeshGroup } from "./collectGltfMeshes";
+import { getGroupScene } from "./getGroupScene";
 
 const FALLBACK_MATERIAL = () =>
   new MeshPhongMaterial({
@@ -39,26 +41,11 @@ const resolveMaterial = (
   return FALLBACK_MATERIAL();
 };
 
-const getGroupScene = (asset: Asset): Object3D | null => {
-  const data = asset.data;
-  if (!data) return null;
-
-  if ((data as Object3D).isObject3D) {
-    return data as Object3D;
-  }
-
-  const gltfScene = (data as { scene?: Object3D }).scene;
-  if (gltfScene?.isObject3D) {
-    return gltfScene;
-  }
-
-  return null;
-};
-
 export const setUpMeshGroups = (
   assets: Asset[],
   groupConfigs: MeshComponentConfig[] = [],
   materials: Material[] = [],
+  transformedGeometries: FormattedGeometry[] = [],
 ): Group[] =>
   groupConfigs.flatMap((meshConfig) => {
     if (!isMeshGroup(meshConfig) || !meshConfig.assetId) {
@@ -108,6 +95,14 @@ export const setUpMeshGroups = (
       mesh.frustumCulled = false;
       mesh.userData.configName = subMesh?.name || mesh.name;
       mesh.userData.subMeshId = id;
+
+      const transformedGeometry = transformedGeometries.find(
+        (geometry) =>
+          geometry.meshId === meshConfig.guid && geometry.geometryId === id,
+      );
+      if (transformedGeometry) {
+        mesh.geometry = transformedGeometry.geometry;
+      }
     });
 
     return [group];

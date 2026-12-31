@@ -5,7 +5,13 @@ export {
   collectGltfMeshes,
   isMeshGroup,
 } from "../config/mesh/advanced-mesh/collectGltfMeshes";
+export { formatGltfGeometry } from "../config/mesh/advanced-mesh/formatGltfGeometry";
 export { setUpMeshGroups } from "../config/mesh/advanced-mesh/setUpMeshGroups";
+export {
+  createMeshTransformTargetId,
+  parseMeshTransformTargetId,
+  meshTransformIdTargetsMesh,
+} from "../config/mesh/mesh-transforms/meshTransformIds";
 export { rayTraceCoordinateAsPercentage } from "../interaction/key-point-extraction/rayTraceCoordinateAsPercentage";
 export { getMeshesByMaterialIds } from "../interaction/utils";
 export { setMeshUniform } from "../interaction/utils";

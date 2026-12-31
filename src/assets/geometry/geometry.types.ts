@@ -10,6 +10,8 @@ export type MeshAttributeConfig = {
 
 export interface FormattedGeometry {
   meshId: string;
+  /** Present when this geometry is one submesh of a GLTF/GLB group. */
+  geometryId?: string;
   geometry: BufferGeometry;
   assetId: string;
   position?: Position3d;

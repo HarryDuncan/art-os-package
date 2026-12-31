@@ -3,100 +3,88 @@ import { FormattedGeometry } from "../../../assets/geometry/geometry.types";
 import { formatMeshTransforms } from "./formatMeshTransforms";
 import { Asset } from "../../../assets/types";
 import { setAttributes } from "./setAttributes";
-
 import { packageConsole } from "../../../utils/packageConsole";
+import {
+  createMeshTransformTargetId,
+  parseMeshTransformTargetId,
+} from "./meshTransformIds";
+
+const geometryTargetId = (geometry: FormattedGeometry) =>
+  createMeshTransformTargetId(geometry.meshId ?? "", geometry.geometryId);
+
+const geometryMatchesTarget = (
+  geometry: FormattedGeometry,
+  targetId: string,
+) => {
+  const { meshId, geometryId } = parseMeshTransformTargetId(targetId);
+  if (geometryId) {
+    return geometry.meshId === meshId && geometry.geometryId === geometryId;
+  }
+  return geometry.meshId === meshId && !geometry.geometryId;
+};
+
 export const applyMeshTransforms = (
   meshTransforms: MeshTransformConfig[] | undefined,
   formattedGeometries: FormattedGeometry[],
   assets: Asset[],
-  meshComponentConfigs: MeshComponentConfig[]
+  meshComponentConfigs: MeshComponentConfig[],
 ): FormattedGeometry[] => {
   if (!meshTransforms || !meshTransforms.length) return formattedGeometries;
 
   const formattedMeshTransforms = formatMeshTransforms(
     meshTransforms,
     assets,
-    meshComponentConfigs
+    meshComponentConfigs,
   );
-
-  formattedMeshTransforms.forEach(({ values, transformedMeshIds }) => {
+  console.error(formattedMeshTransforms);
+  return formattedMeshTransforms.reduce((geometries, transform) => {
+    const { values, transformedMeshIds } = transform;
     const transformedMeshes = getTransformedMeshes(
-      formattedGeometries,
-      transformedMeshIds
+      geometries,
+      transformedMeshIds,
     );
-    if (transformedMeshes.length) {
-      return transformedMeshes.map((formattedGeometry) => {
-        const { geometry } = formattedGeometry;
-        const setAttributeGeometry = setAttributes(geometry, values ?? {});
-        return { ...formattedGeometry, geometry: setAttributeGeometry };
-      });
-    } else {
+    if (!transformedMeshes.length) {
       packageConsole.warn(
-        `No transformed meshes - check transform config ${transformedMeshIds}`
+        `No transformed meshes - check transform config ${transformedMeshIds}`,
       );
+      return geometries;
     }
-    return formattedGeometries;
-  });
 
-  return formattedGeometries;
+    const updatedById = new Map(
+      transformedMeshes.map((formattedGeometry) => {
+        const geometry = setAttributes(
+          formattedGeometry.geometry,
+          values ?? {},
+        );
+        return [
+          geometryTargetId(formattedGeometry),
+          { ...formattedGeometry, geometry },
+        ] as const;
+      }),
+    );
+
+    return geometries.map(
+      (geometry) => updatedById.get(geometryTargetId(geometry)) ?? geometry,
+    );
+  }, formattedGeometries);
 };
 
 const getTransformedMeshes = (
   formattedGeometries: FormattedGeometry[],
-  transformedMeshIds: string[]
+  transformedMeshIds: string[],
 ) =>
   formattedGeometries
-    .filter((geometry) => transformedMeshIds.includes(geometry.meshId ?? ""))
+    .filter((geometry) =>
+      transformedMeshIds.some((targetId) =>
+        geometryMatchesTarget(geometry, targetId),
+      ),
+    )
     .sort((a, b) => {
-      const indexA = transformedMeshIds.indexOf(a.meshId ?? "");
-      const indexB = transformedMeshIds.indexOf(b.meshId ?? "");
+      const indexA = transformedMeshIds.findIndex((targetId) =>
+        geometryMatchesTarget(a, targetId),
+      );
+      const indexB = transformedMeshIds.findIndex((targetId) =>
+        geometryMatchesTarget(b, targetId),
+      );
       return indexA - indexB;
     });
-
-// case MESH_TRANSFORM_TYPES.MORPH: {
-//   transformedMeshes.forEach((morphTarget, index) => {
-//     if (index !== 0) {
-//       const { vertices, normals } = getGeometryAttributes(
-//         morphTarget.geometry
-//       );
-
-//       transformedMeshes[0].geometry.setAttribute(
-//         `morphPosition${index - 1}`,
-//         new BufferAttribute(vertices, 3)
-//       );
-
-//       transformedMeshes[0].geometry.setAttribute(
-//         `morphNormal${index - 1}`,
-//         new BufferAttribute(normals, 3)
-//       );
-//     }
-//   });
-//   const morphAttributeConfig = mergeAttributeConfigs(
-//     DEFAULT_MORPH_ATTRIBUTE_CONFIG as ParameterConfig[],
-//     attributeConfigs ?? []
-//   );
-//   const configuredRootGeometry = setAttributes(
-//     transformedMeshes[0].geometry,
-//     morphAttributeConfig
-//   );
-//   transformedMeshes[0] = {
-//     ...transformedMeshes[0],
-//     geometry: configuredRootGeometry,
-//   };
-//   return transformedMeshes;
-// }
-
-// case MESH_TRANSFORM_TYPES.PRE_DEFINED: {
-//   const attributesSet = transformedMeshes.flatMap(({ geometry }) => {
-//     attributeConfigs?.forEach((config) => {
-//       if (config.value) {
-//         geometry.setAttribute(
-//           config.id,
-//           config.value as BufferAttribute
-//         );
-//       }
-//     });
-//     return geometry;
-//   });
-//   return attributesSet;
-// }
