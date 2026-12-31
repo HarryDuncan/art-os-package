@@ -90,6 +90,11 @@ const getDefaultVaryingString = (config: ParameterConfig[]) => {
       case "vPosition":
         strings.push(`vPosition = ${SHADER_VARIABLE_TYPES.VERTEX_POINT};`);
         break;
+      case "vViewPosition":
+        strings.push(
+          `vViewPosition = modelViewMatrix * ${SHADER_VARIABLE_TYPES.VERTEX_POINT};`,
+        );
+        break;
       case "vNormal":
         strings.push(
           `vNormal = normalMatrix *  vec3(${SHADER_VARIABLE_TYPES.NORMAL}).xyz;`

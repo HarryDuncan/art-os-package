@@ -19,19 +19,21 @@ export const getMeshesFromConfig = (
   const { meshComponentConfigs, meshTransforms } = config;
   const enabledMeshComponentConfigs =
     meshComponentConfigs?.filter((meshConfig) => !meshConfig.disabled) ?? [];
-  const groupConfigs = enabledMeshComponentConfigs.filter((meshConfig) =>
-    isMeshGroup(meshConfig),
+  const singleConfigs = enabledMeshComponentConfigs.filter(
+    (meshConfig) => !meshConfig.multipleInstanceConfig,
   );
-  const meshConfigs = enabledMeshComponentConfigs.filter(
-    (meshConfig) =>
-      !meshConfig.multipleInstanceConfig && !isMeshGroup(meshConfig),
-  );
-  const multipleMeshConfigs = setUpInstancedMeshes(
+  const instancedConfigs = setUpInstancedMeshes(
     enabledMeshComponentConfigs.filter(
-      (meshConfig) => !isMeshGroup(meshConfig),
+      (meshConfig) => !!meshConfig.multipleInstanceConfig,
     ),
   );
-  const allMeshes = [...meshConfigs, ...multipleMeshConfigs];
+  const placedConfigs = [...singleConfigs, ...instancedConfigs];
+  const groupConfigs = placedConfigs.filter((meshConfig) =>
+    isMeshGroup(meshConfig),
+  );
+  const allMeshes = placedConfigs.filter(
+    (meshConfig) => !isMeshGroup(meshConfig),
+  );
   const formattedGeometry = [
     ...formatGeometry(assets, allMeshes),
     ...formatGltfGeometry(assets, groupConfigs),

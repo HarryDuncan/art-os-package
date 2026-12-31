@@ -5,7 +5,10 @@ import { MeshComponentConfig } from "../../config.types";
 import { formatGltfGeometry } from "./formatGltfGeometry";
 import { setUpMeshGroups } from "./setUpMeshGroups";
 import { applyMeshTransforms } from "../mesh-transforms/applyMeshTransforms";
+import { getMeshesFromConfig } from "../getMeshesFromConfig";
+import { setUpInstancedMeshes } from "../mesh-intancing/setUpInstancedMeshes";
 import { ATTRIBUTE_VALUE_TYPES } from "../../material/shaders/schema";
+import { SceneConfig } from "../../config.types";
 
 const createEyeScene = () => {
   const group = new Group();
@@ -154,5 +157,85 @@ describe("GLTF mesh transforms", () => {
 
     expect(pupil.geometry.getAttribute("a_pupilFlag")).toBeTruthy();
     expect(iris.geometry.getAttribute("a_pupilFlag")).toBeUndefined();
+  });
+});
+
+describe("GLTF mesh instancing", () => {
+  const instancedEye = (): MeshComponentConfig =>
+    ({
+      ...eyeMesh(),
+      multipleInstanceConfig: {
+        instanceCount: 3,
+        boundingBoxConfig: {
+          width: 400,
+          height: 100,
+          depth: 100,
+          center: { x: 0, y: 0, z: 0 },
+        },
+        randomRotation: false,
+      },
+    }) as MeshComponentConfig;
+
+  it("builds one GLTF group per instance", () => {
+    const meshConfig = instancedEye();
+    const groups = getMeshesFromConfig(
+      [eyeAsset()],
+      [],
+      { meshComponentConfigs: [meshConfig] } as SceneConfig,
+    ) as Group[];
+
+    expect(groups).toHaveLength(3);
+    expect(new Set(groups.map((group) => group.position.x)).size).toBe(3);
+  });
+
+  it("keeps each instance's transformed geometry and position", () => {
+    const meshConfig = instancedEye();
+    const instances = setUpInstancedMeshes([meshConfig]);
+    const formatted = formatGltfGeometry([eyeAsset()], instances);
+    const transformed = applyMeshTransforms(
+      [
+        {
+          guid: "pupil-material",
+          transformedMeshIds: ["display-mesh::pupil"],
+          values: {
+            pupilFlag: {
+              type: ATTRIBUTE_VALUE_TYPES.SINGLE_VALUE,
+              value: 1,
+            },
+          },
+          outputMapping: {},
+          inputMapping: {},
+        },
+      ],
+      formatted,
+      [eyeAsset()],
+      [meshConfig],
+    );
+
+    expect(transformed).toHaveLength(9);
+    expect(
+      new Set(
+        transformed
+          .filter((geometry) => geometry.geometryId === "pupil")
+          .map((geometry) => geometry.position?.x),
+      ).size,
+    ).toBe(3);
+
+    const groups = setUpMeshGroups(
+      [eyeAsset()],
+      instances,
+      [],
+      transformed,
+    );
+    const pupils = groups.map(
+      (group) =>
+        group.children.find((child) => child.name === "pupil") as Mesh,
+    );
+
+    expect(groups).toHaveLength(3);
+    expect(
+      pupils.every((pupil) => pupil.geometry.getAttribute("a_pupilFlag")),
+    ).toBe(true);
+    expect(new Set(pupils.map((pupil) => pupil.geometry)).size).toBe(3);
   });
 });

@@ -1,8 +1,7 @@
 import { MeshComponentConfig } from "../../config.types";
 import { createBoundingBox } from "../../../utils/three-dimension-space/createBoundingBox";
-import { getEquidistantCoordinates } from "../../../utils/three-dimension-space/position/getEquidistantCoordinates";
-import { AXIS, Axis } from "../../../types/position.types";
 import { getRandomRotationAsDegrees } from "../../../utils/getRandomRotation";
+import { getInstanceCoordinates } from "./getInstanceCoordinates";
 
 export const setUpInstancedMeshes = (
   meshComponentConfigs: MeshComponentConfig[]
@@ -25,14 +24,13 @@ const setUpMulti = (meshConfig: MeshComponentConfig) => {
   if (!multipleInstanceConfig) {
     return [];
   }
-  const { instanceCount, boundingBoxConfig } = multipleInstanceConfig;
+  const { instanceCount, boundingBoxConfig, axisDistribution } =
+    multipleInstanceConfig;
   const boundingBox = createBoundingBox(boundingBoxConfig);
-
-  // todo - add bounding box axies and make them configurable
-  const spreadCoordinates = getEquidistantCoordinates(
+  const spreadCoordinates = getInstanceCoordinates(
     instanceCount,
     boundingBox,
-    AXIS.X as Axis
+    axisDistribution,
   );
   const formattedMeshConfig = spreadCoordinates.map((coordinate, index) => {
     const meshRotation = multipleInstanceConfig?.randomRotation

@@ -43,6 +43,27 @@ export type AudioInteractionConfig = BaseConfig & {
   outputForMaterials?: Record<string, Record<string, InterNodeMap>>;
 };
 
+export const INSTANCE_AXIS_DISTRIBUTIONS = {
+  EQUIDISTANT: "equidistant",
+  RANDOM: "random",
+  NONE: "none",
+} as const;
+
+export type InstanceAxisDistribution =
+  (typeof INSTANCE_AXIS_DISTRIBUTIONS)[keyof typeof INSTANCE_AXIS_DISTRIBUTIONS];
+
+export type AxisDistribution = {
+  x: InstanceAxisDistribution;
+  y: InstanceAxisDistribution;
+  z: InstanceAxisDistribution;
+};
+
+export const DEFAULT_AXIS_DISTRIBUTION: AxisDistribution = {
+  x: INSTANCE_AXIS_DISTRIBUTIONS.EQUIDISTANT,
+  y: INSTANCE_AXIS_DISTRIBUTIONS.NONE,
+  z: INSTANCE_AXIS_DISTRIBUTIONS.NONE,
+};
+
 export type MultipleInstanceConfig = {
   instanceCount: number;
   boundingBoxConfig: {
@@ -51,7 +72,7 @@ export type MultipleInstanceConfig = {
     depth: number;
     center: Partial<Position3d>;
   };
-
+  axisDistribution?: AxisDistribution;
   randomRotation?: boolean;
 };
 

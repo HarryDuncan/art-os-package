@@ -4,13 +4,7 @@ import { formatMeshTransforms } from "./formatMeshTransforms";
 import { Asset } from "../../../assets/types";
 import { setAttributes } from "./setAttributes";
 import { packageConsole } from "../../../utils/packageConsole";
-import {
-  createMeshTransformTargetId,
-  parseMeshTransformTargetId,
-} from "./meshTransformIds";
-
-const geometryTargetId = (geometry: FormattedGeometry) =>
-  createMeshTransformTargetId(geometry.meshId ?? "", geometry.geometryId);
+import { parseMeshTransformTargetId } from "./meshTransformIds";
 
 const geometryMatchesTarget = (
   geometry: FormattedGeometry,
@@ -50,22 +44,18 @@ export const applyMeshTransforms = (
       return geometries;
     }
 
-    const updatedById = new Map(
-      transformedMeshes.map((formattedGeometry) => {
-        const geometry = setAttributes(
-          formattedGeometry.geometry,
-          values ?? {},
-        );
-        return [
-          geometryTargetId(formattedGeometry),
-          { ...formattedGeometry, geometry },
-        ] as const;
-      }),
-    );
-
-    return geometries.map(
-      (geometry) => updatedById.get(geometryTargetId(geometry)) ?? geometry,
-    );
+    // Each copy is transformed on its own. Instances share a mesh id, so
+    // matching by that id would collapse them onto one position.
+    const transformed = new Set(transformedMeshes);
+    return geometries.map((formattedGeometry) => {
+      if (!transformed.has(formattedGeometry)) {
+        return formattedGeometry;
+      }
+      return {
+        ...formattedGeometry,
+        geometry: setAttributes(formattedGeometry.geometry, values ?? {}),
+      };
+    });
   }, formattedGeometries);
 };
 

@@ -106,6 +106,21 @@ export const POSITION_VARYING = {
   isDefault: true,
 };
 
+export const VIEW_POSITION_VARYING = {
+  key: "vViewPosition",
+  name: "View Position Varying",
+  description:
+    "will pass the view-space vertex position to the fragment shader",
+  valueType: SHADER_PROPERTY_VALUE_TYPES.VEC4,
+  value: null,
+  isAssetMapped: false,
+  parameterType: SHADER_PROPERTY_TYPES.VARYING,
+  varyingConfig: {
+    varyingType: VARYING_TYPES.DEFAULT,
+  },
+  isDefault: true,
+};
+
 export const VIEW_DIRECTION_VARYING = {
   key: "vViewDirection",
   name: "View Direction Varying",
@@ -221,6 +236,7 @@ export const DEFAULT_PARAMETERS = [
   NORMAL_VARYING,
   CAMERA_VARYING,
   POSITION_VARYING,
+  VIEW_POSITION_VARYING,
   FRAGMENT_COLOR,
   MATCAP_UV,
 ];

@@ -46,8 +46,12 @@ export const setUpMeshGroups = (
   groupConfigs: MeshComponentConfig[] = [],
   materials: Material[] = [],
   transformedGeometries: FormattedGeometry[] = [],
-): Group[] =>
-  groupConfigs.flatMap((meshConfig) => {
+): Group[] => {
+  // Instances share a mesh guid. Take each transformed geometry once, in the
+  // same order the groups are built, so every copy keeps its own attributes.
+  const unusedGeometries = [...transformedGeometries];
+
+  return groupConfigs.flatMap((meshConfig) => {
     if (!isMeshGroup(meshConfig) || !meshConfig.assetId) {
       return [];
     }
@@ -96,14 +100,19 @@ export const setUpMeshGroups = (
       mesh.userData.configName = subMesh?.name || mesh.name;
       mesh.userData.subMeshId = id;
 
-      const transformedGeometry = transformedGeometries.find(
+      const transformedIndex = unusedGeometries.findIndex(
         (geometry) =>
           geometry.meshId === meshConfig.guid && geometry.geometryId === id,
       );
-      if (transformedGeometry) {
+      if (transformedIndex >= 0) {
+        const [transformedGeometry] = unusedGeometries.splice(
+          transformedIndex,
+          1,
+        );
         mesh.geometry = transformedGeometry.geometry;
       }
     });
 
     return [group];
   });
+};

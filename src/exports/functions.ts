@@ -7,6 +7,7 @@ export {
 } from "../config/mesh/advanced-mesh/collectGltfMeshes";
 export { formatGltfGeometry } from "../config/mesh/advanced-mesh/formatGltfGeometry";
 export { setUpMeshGroups } from "../config/mesh/advanced-mesh/setUpMeshGroups";
+export { setUpInstancedMeshes } from "../config/mesh/mesh-intancing/setUpInstancedMeshes";
 export {
   createMeshTransformTargetId,
   parseMeshTransformTargetId,
